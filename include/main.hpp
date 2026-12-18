@@ -1,6 +1,6 @@
 #pragma once
 // Include the modloader header, which allows us to tell the modloader which mod this is, and the version etc.
-#include "scotland2/shared/loader.hpp"
+#include "scotland2/loader.hpp"
 
 #include "NyaFloatingUI.hpp"
 

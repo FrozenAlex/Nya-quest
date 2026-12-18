@@ -1,10 +1,12 @@
 #include "Utils/Utils.hpp"
 #include <random>
-#include "beatsaber-hook/shared/safeptr.hpp"
-#include "bsml/shared/BSML/Animations/AnimationStateUpdater.hpp"
+#include "beatsaber-hook/safeptr.hpp"
+#include "bsml/BSML/Animations/AnimationStateUpdater.hpp"
+#include "bsml/BSML/MainThreadScheduler.hpp"
+#include "bsml/Helpers/delegates.hpp"
 #include <fstream>
 #include "HMUI/TextSegmentedControl.hpp"
-#include "web-utils/shared/WebUtils.hpp"
+#include "web-utils/WebUtils.hpp"
 #include "NyaConfig.hpp"
 #include "GlobalNamespace/MainFlowCoordinator.hpp"
 #include "GlobalNamespace/MenuTransitionsHelper.hpp"
@@ -64,22 +66,6 @@ namespace Nya::Utils {
         return str;
     }
 
-    /**
-     * @brief Converts vector to list
-     * 
-     * @param values 
-     * @return List<StringW>* 
-     */
-    ListW<StringW> vectorToList(std::vector<StringW> values) {
-        ListW<StringW> list = ListW<StringW>::New();
-        for (int i = 0; i < values.size(); i++){
-            auto value = values[i];
-            list->Add(value);
-        }
-        return list;
-    }
-
-    
     NyaUI::CustomTextSegmentedControlData* CreateTextSegmentedControl(UnityEngine::Transform* parent, UnityEngine::Vector2 anchoredPosition, UnityEngine::Vector2 sizeDelta, ArrayW<StringW> values, std::function<void(int)> onCellWithIdxClicked) {
         // TODO: Optimize getting the template
         static safe_ptr<HMUI::TextSegmentedControl*> segmentedControlTemplate;

@@ -1,11 +1,11 @@
 #pragma once
 // Settings menu popup for floating window and non floating window
-#include "bsml/shared/BSML/Settings/SettingsMenu.hpp"
-#include "bsml/shared/BSML/Components/Settings/DropdownListSetting.hpp"
-#include "bsml/shared/BSML/Components/Settings/ToggleSetting.hpp"
+#include "bsml/BSML/Settings/SettingsMenu.hpp"
+#include "bsml/BSML/Components/Settings/DropdownListSetting.hpp"
+#include "bsml/BSML/Components/Settings/ToggleSetting.hpp"
 #include "UnityEngine/UI/Button.hpp"
 #include "HMUI/ModalView.hpp"
-#include "custom-types/shared/macros.hpp"
+#include "custom-types/macros.hpp"
 #include "components/CustomTextSegmentedControlData.hpp"
 #include "API.hpp"
 

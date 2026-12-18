@@ -1,10 +1,5 @@
 name: Publish release artifacts
 
-env:
-  module_id: Nya
-  qmodName: Nya
-  cache-name: Nya_cache
-
 on:
   push:
     tags:
@@ -16,81 +11,49 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    
+
     steps:
-    - name: Get Mod and game version from tag name
-      id: modversion
+    - name: Get mod and game versions from the tag
       run: |
-        echo "VERSION_TAG=${GITHUB_REF/refs\/tags\//}" >> $GITHUB_ENV
-        TEMP=$(echo "$GITHUB_REF_NAME" | grep -Po "(?<=v)\d+.\d+.\d+")
-        echo "VERSION=$TEMP" >> $GITHUB_ENV
-        TEMP=$(echo "$GITHUB_REF_NAME" | grep -Po "(?<=bs-)[.\d_]*")
-        echo "BS_VERSION=$TEMP" >> $GITHUB_ENV
+        version="${GITHUB_REF_NAME#v}"
+        echo "VERSION=${version%%-bs-*}" >> "$GITHUB_ENV"
+        echo "BS_VERSION=${version#*-bs-}" >> "$GITHUB_ENV"
 
-    - uses: actions/checkout@v4
-      name: Checkout
+    - uses: actions/checkout@v6
+
+    - name: Set up QPM2
+      uses: Fernthedev/qpm-action@v2
       with:
-        submodules: true
-        lfs: true
+        workflow_token: ${{ secrets.GITHUB_TOKEN }}
+        version: ${{ env.VERSION }}
 
-    - uses: seanmiddleditch/gha-setup-ninja@v5
-
-    - name: Get QPM
-      uses: Fernthedev/qpm-action@v1
-      with:
-        resolve_ndk: true
-        #required
-        workflow_token: ${{secrets.GITHUB_TOKEN}}
-        restore: true # will run restore on download
-        cache: true #will cache dependencies
-
-    - name: QPM Edit Version
+    - name: Build and check release artifacts
+      env:
+        CMAKE_BUILD_PARALLEL_LEVEL: 2
       run: |
-        qpm package edit --version "${{ env.VERSION }}"
-    
-    - name: Build
-      run: |
-        cd ${GITHUB_WORKSPACE}
-        pwsh -Command ./build.ps1 -release
-        qpm qmod build
-
-    - name: Create Qmod
-      run: |
-        pwsh -Command ./buildQMOD.ps1 ${{env.qmodName}} -release
-
-    - name: Get Library Name and Build ID
-      id: libname
-      run: |
-        cd ./build/
-        pattern="lib${module_id}*.so"
-        files=( $pattern )
-        echo "LIBNAME=${files[0]}" >> $GITHUB_ENV
-        echo "BUILD_ID=$(readelf -n ${files[0]} | grep -Po "(?<=Build ID: )[0-9a-f]+")" >> $GITHUB_ENV
-
-    - name: Rename debug file
-      run: mv "./build/debug/${{ env.LIBNAME }}" "./build/debug/debug_${{ env.LIBNAME }}"
-
-    - name: Calculate SHA-256 of the qmod file
-      id: qmodsha
-      run: |
-        echo "QMOD_SHA=$(sha256sum ./mods/${{ env.qmodName }}.qmod | grep -Po "^[0-9a-f]+")" >> $GITHUB_ENV
+        qpm2 qmod zip
+        unzip -p Nya.qmod mod.json | jq -e '.version == env.VERSION and (.packageVersion | split("_")[0]) == env.BS_VERSION'
+        mv build/debug/libNya.so build/debug/debug_libNya.so
+        echo "BUILD_ID=$(readelf -n build/libNya.so | grep -Po '(?<=Build ID: )[0-9a-f]+')" >> "$GITHUB_ENV"
+        echo "QMOD_SHA=$(sha256sum Nya.qmod | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
     - name: Release
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3.0.5
       if: startsWith(github.ref, 'refs/tags/')
       with:
-        tag_name: ${{ env.VERSION_TAG }}
+        tag_name: ${{ github.ref_name }}
         name: Nya v${{ env.VERSION }} for Beat Saber ${{ env.BS_VERSION }}
         generate_release_notes: true
         body: |
-          
+
           ### Build info
-          
+
           SHA-256: ${{ env.QMOD_SHA }}
           Build ID: ${{ env.BUILD_ID }}
         files: |
-          ./mods/${{ env.qmodName }}.qmod
-          ./build/${{ env.LIBNAME }}
-          ./build/debug/debug_${{ env.LIBNAME }}
+          Nya.qmod
+          ./build/libNya.so
+          ./build/debug/debug_libNya.so
+        fail_on_unmatched_files: true
         draft: true
         prerelease: false

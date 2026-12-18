@@ -1,10 +1,5 @@
 name: NDK build
 
-env:
-  module_id: Nya
-  qmodName: Nya
-  cache-name: Nya_cache
-
 on:
   push:
     branches: [ main, dev ]
@@ -14,61 +9,46 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    
+
     steps:
-    - uses: actions/checkout@v4
-      name: Checkout
+    - uses: actions/checkout@v6
+
+    - name: Set up QPM2
+      uses: Fernthedev/qpm-action@v2
       with:
-        submodules: true
-        lfs: true
+        workflow_token: ${{ secrets.GITHUB_TOKEN }}
 
-    - uses: seanmiddleditch/gha-setup-ninja@v5
+    - name: Build and verify Nya
+      env:
+        CMAKE_BUILD_PARALLEL_LEVEL: 2
+      run: |
+        qpm2 qmod zip
+        unzip -t Nya.qmod
+        unzip -p Nya.qmod libNya.so | cmp - build/libNya.so
+        unzip -p Nya.qmod mod.json | jq -e --slurpfile lock qpm2.shared.json '
+          $lock[0].restoredDependencies["bs-cordl"].restoredEnv as $game |
+          .packageId == $game.QMOD_GAME_ID and
+          .packageVersion == $game.QMOD_GAME_VERSION and
+          .lateModFiles == ["libNya.so"] and
+          (.dependencies | length > 0 and all(.[]; .required and (.downloadIfMissing | startswith("https://"))))'
 
-    - name: Get QPM
-      uses: Fernthedev/qpm-action@v1
+    - name: Upload stripped library
+      uses: actions/upload-artifact@v7
       with:
-        resolve_ndk: true
-        #required
-        workflow_token: ${{secrets.GITHUB_TOKEN}}
-        restore: true # will run restore on download
-        cache: true #will cache dependencies
-        
-    - name: Build
-      run: |
-        cd ${GITHUB_WORKSPACE}
-        pwsh -Command ./build.ps1
-        qpm qmod build
-
-    - name: Create Qmod
-      run: |
-        pwsh -Command ./buildQMOD.ps1 ${{env.qmodName}}
-
-    - name: Get Library Name
-      id: libname
-      run: |
-        cd ./build/
-        pattern="lib${module_id}*.so"
-        files=( $pattern )
-        echo ::set-output name=NAME::"${files[0]}"
-        
-    - name: Upload non-debug artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: ${{ steps.libname.outputs.NAME }}
-        path: ./build/${{ steps.libname.outputs.NAME }}
+        name: libNya.so
+        path: build/libNya.so
         if-no-files-found: error
 
-    - name: Upload qmod artifact
-      uses: actions/upload-artifact@v4
+    - name: Upload QMOD
+      uses: actions/upload-artifact@v7
       with:
-        name: ${{env.qmodName}}.qmod
-        path: ./mods/${{ env.qmodName }}.qmod
+        name: Nya.qmod
+        path: Nya.qmod
         if-no-files-found: error
 
-    - name: Upload debug artifact
-      uses: actions/upload-artifact@v4
+    - name: Upload debug library
+      uses: actions/upload-artifact@v7
       with:
-        name: debug_${{ steps.libname.outputs.NAME }}
-        path: ./build/debug/${{ steps.libname.outputs.NAME }}
+        name: debug_libNya.so
+        path: build/debug/libNya.so
         if-no-files-found: error
-    # TODO: Add auto-populating releases, auto update versions, auto publish package on release

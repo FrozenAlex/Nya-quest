@@ -1,7 +1,7 @@
 #include "API.hpp"
-#include "web-utils/shared/WebUtils.hpp"
+#include "web-utils/WebUtils.hpp"
 #include "logging.hpp"
-#include "beatsaber-hook/shared/rapidjson/include/rapidjson/pointer.h"
+#include "beatsaber-hook/rapidjson/include/rapidjson/pointer.h"
 #include "Utils/Utils.hpp"
 
 using namespace NyaAPI;
@@ -313,10 +313,10 @@ SourceData* NyaAPI::get_data_source(std::string name) {
     else return &(endpoint_data[name]);
 }
 
-std::vector<StringW> NyaAPI::get_source_list() {
-    std::vector<StringW> keys;
+ListW<StringW> NyaAPI::get_source_list() {
+    auto keys = ListW<StringW>::New();
     for (const auto& [key, _] : endpoint_data) {
-        keys.push_back(key);
+        keys->Add(key);
     }
     return keys;
 }
@@ -354,14 +354,16 @@ void NyaAPI::get_path_from_json_api(
         if (!source->apiKey.empty()) {
             reqOptions.headers.emplace("Authorization", source->apiKey);
         }
-        auto response = WebUtils::Get<WebUtils::JsonResponse>(reqOptions);
+        auto response = WebUtils::Get<WebUtils::StringResponse>(reqOptions);
 
         if (
             !response.IsSuccessful() || 
             !response.responseData.has_value()
         ) return finished(false, "");
 
-        auto& document = response.responseData.value();
+        const auto& body = *response.responseData;
+        rapidjson::Document document;
+        document.Parse(body.data(), body.size());
         if (
             document.HasParseError() ||
             !document.IsObject()
@@ -376,7 +378,7 @@ void NyaAPI::get_path_from_json_api(
         }
 
         // https://rapidjson.org/md_doc_pointer.html
-        rapidjson::Value* current = rapidjson::Pointer(formatedPropertyName).Get(document);
+        rapidjson::Value* current = rapidjson::Pointer(formatedPropertyName.c_str()).Get(document);
         if (current == nullptr || !current->IsString()) return finished(false, "");
 
         std::string result(current->GetString(), current->GetStringLength());

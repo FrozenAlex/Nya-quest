@@ -1,6 +1,6 @@
 #pragma once
 
-#include "custom-types/shared/macros.hpp"
+#include "custom-types/macros.hpp"
 #include "UI/Modals/NSFWConsent.hpp"
 #include "HMUI/ViewController.hpp"
 

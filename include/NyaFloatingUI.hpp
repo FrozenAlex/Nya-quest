@@ -3,7 +3,7 @@
 
 #define _USE_MATH_DEFINES
 #include "HMUI/ModalView.hpp"
-#include "custom-types/shared/macros.hpp"
+#include "custom-types/macros.hpp"
 #include "UnityEngine/Vector3.hpp"
 #include "UnityEngine/Plane.hpp"
 #include "UnityEngine/UI/Toggle.hpp"
@@ -11,7 +11,7 @@
 #include "UnityEngine/SceneManagement/Scene.hpp"
 #include "UI/Modals/SettingsMenu.hpp"
 #include "ImageView.hpp"
-#include "bsml/shared/BSML/FloatingScreen/FloatingScreen.hpp"
+#include "bsml/BSML/FloatingScreen/FloatingScreen.hpp"
 
 namespace Nya {
     enum FloatingUIScene {
