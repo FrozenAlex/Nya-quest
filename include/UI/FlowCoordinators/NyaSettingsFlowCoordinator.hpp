@@ -1,7 +1,7 @@
 #pragma once
 #include "HMUI/ViewController.hpp"
 #include "HMUI/FlowCoordinator.hpp"
-#include "custom-types/shared/macros.hpp"
+#include "custom-types/macros.hpp"
 #include "UI/ViewControllers/SettingsViewController.hpp"
 
 DECLARE_CLASS_CODEGEN(Nya::UI::FlowCoordinators, NyaSettingsFlowCoordinator, HMUI::FlowCoordinator) {

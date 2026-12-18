@@ -1,6 +1,6 @@
 #include "main.hpp"
 #include "ModifiersMenu.hpp"
-#include "bsml/shared/BSML.hpp"
+#include "bsml/BSML.hpp"
 #include "GlobalNamespace/ResultsViewController.hpp"
 #include "GlobalNamespace/LevelCompletionResults.hpp"
 #include "GlobalNamespace/PauseMenuManager.hpp"
@@ -15,7 +15,7 @@
 #include "GlobalNamespace/MainMenuViewController.hpp"
 #include "UnityEngine/SceneManagement/SceneManager.hpp"
 #include "NyaConfig.hpp"
-#include "bsml/shared/BSML/MainThreadScheduler.hpp"
+#include "bsml/BSML/MainThreadScheduler.hpp"
 #include "GlobalNamespace/MainFlowCoordinator.hpp"
 #include "Events.hpp"
 #include "UI/FlowCoordinators/NyaSettingsFlowCoordinator.hpp"
@@ -26,7 +26,7 @@
 #include "TaskRunner.hpp"
 // beatsaber-hook is a modding framework that lets us call functions and fetch field values from in the game
 // It also allows creating objects, configuration, and importantly, hooking methods to modify their values
-#include "beatsaber-hook/shared/hooking.hpp"
+#include "beatsaber-hook/hooking.hpp"
 
 
 using namespace UnityEngine;
@@ -257,6 +257,7 @@ void MigrateOldImages() {
 
 // Called later on in the game loading - a good time to install function hooks
 extern "C" __attribute__((visibility("default"))) void late_load() {    
+    i2c::functions::initialize();
     BSML::Init();
 
     // Should always be before any custom types can possibly be used

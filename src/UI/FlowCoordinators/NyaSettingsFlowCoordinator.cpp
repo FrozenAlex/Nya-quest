@@ -1,5 +1,5 @@
 #include "UI/FlowCoordinators/NyaSettingsFlowCoordinator.hpp"
-#include "bsml/shared/Helpers/creation.hpp"
+#include "bsml/Helpers/creation.hpp"
 
 DEFINE_TYPE(Nya::UI::FlowCoordinators, NyaSettingsFlowCoordinator);
 

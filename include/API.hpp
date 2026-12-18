@@ -3,8 +3,8 @@
 #include <map>
 #include <string>
 #include <vector>
-#include "beatsaber-hook/shared/stringw.hpp"
-#include "beatsaber-hook/shared/listw.hpp"
+#include "beatsaber-hook/stringw.hpp"
+#include "beatsaber-hook/listw.hpp"
 
 namespace NyaAPI {
 struct EndpointCategory {
@@ -35,7 +35,7 @@ struct SourceData {
 
 // Function gets url for the current selected category
 SourceData* get_data_source(std::string name);
-std::vector<StringW> get_source_list();
+ListW<StringW> get_source_list();
 void get_path_from_json_api(
     SourceData* source,
     std::string endpoint,

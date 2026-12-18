@@ -4,7 +4,7 @@
 #include <optional>
 #include <string>
 
-#include "config-utils/shared/config-utils.hpp"
+#include "config-utils/config-utils.hpp"
 #include "UnityEngine/Vector2.hpp"
 #include "UnityEngine/Vector3.hpp"
 #include "UnityEngine/Vector4.hpp"

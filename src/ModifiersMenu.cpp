@@ -2,7 +2,7 @@
 #include "ModifiersMenu.hpp"
 #include "UnityEngine/UI/LayoutElement.hpp"
 #include "UnityEngine/Texture2D.hpp"
-#include "bsml/shared/BSML/MainThreadScheduler.hpp"
+#include "bsml/BSML/MainThreadScheduler.hpp"
 #include "UnityEngine/Sprite.hpp"
 #include "UnityEngine/UI/ContentSizeFitter.hpp"
 #include "HMUI/ModalView.hpp"
@@ -12,9 +12,9 @@
 #include "logging.hpp"
 #include "Utils/Utils.hpp"
 
-#include "bsml/shared/BSML-Lite/Creation/Layout.hpp"
-#include "bsml/shared/BSML-Lite/Creation/Image.hpp"
-#include "bsml/shared/BSML-Lite/Creation/Buttons.hpp"
+#include "bsml/BSML-Lite/Creation/Layout.hpp"
+#include "bsml/BSML-Lite/Creation/Image.hpp"
+#include "bsml/BSML-Lite/Creation/Buttons.hpp"
 
 using namespace UnityEngine;
 using namespace Nya;

@@ -12,8 +12,8 @@ set(ASSET_HEADER_DATA
 "#pragma once
 
 #include <string_view>
-#include \"beatsaber-hook/shared/types.hpp\"
-#include \"beatsaber-hook/shared/arrayw.hpp\"
+#include \"beatsaber-hook/types.hpp\"
+#include \"beatsaber-hook/arrayw.hpp\"
 
 struct IncludedAsset {
 

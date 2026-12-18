@@ -1,8 +1,8 @@
 // OurClass.hpp
 #pragma once
 
-#include "custom-types/shared/macros.hpp"
-#include "beatsaber-hook/shared/callback.hpp"
+#include "custom-types/macros.hpp"
+#include "beatsaber-hook/callback.hpp"
 
 #include "UnityEngine/MonoBehaviour.hpp"
 #include "HMUI/ImageView.hpp"

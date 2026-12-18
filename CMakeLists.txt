@@ -1,119 +1,62 @@
-# include some defines automatically made by qpm
-include(qpm_defines.cmake)
+cmake_minimum_required(VERSION 3.25)
 
-# override mod id
-set(MOD_ID "Nya")
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/qpm2.json" QPM_MANIFEST)
+string(JSON COMPILE_ID GET "${QPM_MANIFEST}" id)
+string(JSON MOD_VERSION GET "${QPM_MANIFEST}" version)
 
-cmake_minimum_required(VERSION 3.21)
+if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+    if(NOT DEFINED CMAKE_ANDROID_NDK)
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ndkpath.txt")
+            file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/ndkpath.txt" CMAKE_ANDROID_NDK LIMIT_COUNT 1)
+        elseif(DEFINED ENV{ANDROID_NDK_HOME})
+            set(CMAKE_ANDROID_NDK "$ENV{ANDROID_NDK_HOME}")
+        elseif(DEFINED ENV{ANDROID_NDK_LATEST_HOME})
+            set(CMAKE_ANDROID_NDK "$ENV{ANDROID_NDK_LATEST_HOME}")
+        else()
+            message(FATAL_ERROR "Run qpm2 ndk resolve or set ANDROID_NDK_HOME before building")
+        endif()
+    endif()
+    file(TO_CMAKE_PATH "${CMAKE_ANDROID_NDK}" CMAKE_ANDROID_NDK)
+    set(CMAKE_TOOLCHAIN_FILE "${CMAKE_ANDROID_NDK}/build/cmake/android.toolchain.cmake")
+endif()
+set(ANDROID_PLATFORM 24)
+set(ANDROID_ABI arm64-v8a)
+set(ANDROID_STL c++_static)
+set(ANDROID_USE_LEGACY_TOOLCHAIN_FILE OFF)
+
 project(${COMPILE_ID})
+include(cmake/qpm-toolchain.cmake)
 
-# c++ standard
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-# define that stores the actual source directory
-set(SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
-set(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
-
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# stop symbol leaking
-add_link_options(-Wl,--exclude-libs,ALL)
-# compile options used
-add_compile_options(-frtti -fexceptions  -fvisibility=hidden)
-# NSFW toggle to remove nsfw entirely
-add_compile_options(-DNSFW)
-
-if(${CMAKE_BUILD_TYPE} STREQUAL "RELEASE" OR ${CMAKE_BUILD_TYPE} STREQUAL "RelWithDebInfo" OR ${CMAKE_BUILD_TYPE} STREQUAL "MinSizeRel")
-
-    # Better optimizations
-    add_compile_options(-O3)
-
-    # LTO
-    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
-    add_compile_options(-flto)
-else()
-    # Debug options
-    add_compile_options(-O0 -g)
+execute_process(COMMAND git rev-parse --short=7 HEAD
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    OUTPUT_VARIABLE GIT_COMMIT OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET)
+if(NOT GIT_COMMIT)
+    set(GIT_COMMIT 0)
 endif()
 
-# get git info
-execute_process(COMMAND git config user.name OUTPUT_VARIABLE GIT_USER)
-execute_process(COMMAND git branch --show-current OUTPUT_VARIABLE GIT_BRANCH)
-execute_process(COMMAND git rev-parse --short HEAD OUTPUT_VARIABLE GIT_COMMIT)
-execute_process(COMMAND git diff-index --quiet HEAD RESULT_VARIABLE GIT_MODIFIED)
-
-string(STRIP "${GIT_USER}" GIT_USER)
-string(STRIP "${GIT_BRANCH}" GIT_BRANCH)
-string(STRIP "${GIT_COMMIT}" GIT_COMMIT)
-string(STRIP "${GIT_MODIFIED}" GIT_MODIFIED)
-
-message(STATUS "GIT_USER: ${GIT_USER}")
-message(STATUS "GIT_BRANCH: ${GIT_BRANCH}")
-message(STATUS "GIT_COMMIT: 0x${GIT_COMMIT}")
-message(STATUS "GIT_MODIFIED: ${GIT_MODIFIED}")
-
-# set git defines
-add_compile_definitions(GIT_USER=\"${GIT_USER}\")
-add_compile_definitions(GIT_BRANCH=\"${GIT_BRANCH}\")
-add_compile_definitions(GIT_COMMIT=0x${GIT_COMMIT})
-add_compile_definitions(GIT_MODIFIED=${GIT_MODIFIED})
-
-# compile definitions used
-add_compile_definitions(VERSION=\"${MOD_VERSION}\")
-add_compile_definitions(MOD_ID=\"${MOD_ID}\")
-
-# recursively get all src files
-RECURSE_FILES(cpp_file_list ${SOURCE_DIR}/*.cpp)
-RECURSE_FILES(c_file_list ${SOURCE_DIR}/*.c)
-
-RECURSE_FILES(inline_hook_c ${EXTERN_DIR}/includes/beatsaber-hook/shared/inline-hook/*.c)
-RECURSE_FILES(inline_hook_cpp ${EXTERN_DIR}/includes/beatsaber-hook/shared/inline-hook/*.cpp)
-
-
-# add all src files to compile
-add_library(
-        ${COMPILE_ID}
-        SHARED
-        ${cpp_file_list}
-        ${c_file_list}
-        ${inline_hook_c}
-        ${inline_hook_cpp}
-)
-
-target_include_directories(${COMPILE_ID} PRIVATE .)
-
-# add src dir as include dir
-target_include_directories(${COMPILE_ID} PRIVATE ${SOURCE_DIR})
-# add include dir as include dir
-target_include_directories(${COMPILE_ID} PRIVATE ${INCLUDE_DIR})
-# add shared dir as include dir
-target_include_directories(${COMPILE_ID} PUBLIC ${SHARED_DIR})
-# codegen includes 
-target_include_directories(${COMPILE_ID} PRIVATE ${EXTERN_DIR}/includes/${CODEGEN_ID}/include)
-
-target_link_libraries(${COMPILE_ID} PRIVATE -llog -lz)
-
-# add extern stuff like libs and other includes
-include(extern.cmake)
+file(GLOB_RECURSE sources CONFIGURE_DEPENDS src/*.cpp src/*.c)
+add_library(${COMPILE_ID} SHARED ${sources})
+target_include_directories(${COMPILE_ID} PRIVATE . src include)
+target_compile_definitions(${COMPILE_ID} PRIVATE
+    MOD_ID="${COMPILE_ID}" VERSION="${MOD_VERSION}" GIT_COMMIT=0x${GIT_COMMIT} NSFW)
+target_compile_options(${COMPILE_ID} PRIVATE -frtti -fexceptions -fvisibility=hidden)
+target_link_options(${COMPILE_ID} PRIVATE -Wl,--exclude-libs,ALL -Wl,--no-undefined)
+set_target_properties(${COMPILE_ID} PROPERTIES
+    INTERPROCEDURAL_OPTIMIZATION_RELEASE ON
+    INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO ON
+    INTERPROCEDURAL_OPTIMIZATION_MINSIZEREL ON)
+target_link_libraries(${COMPILE_ID} PRIVATE log z)
+qpm_apply_toolchain(${COMPILE_ID})
 include(assets_include.cmake)
 
 add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-        COMMAND ${CMAKE_STRIP} -d --strip-all
-        "lib${COMPILE_ID}.so" -o "stripped_lib${COMPILE_ID}.so"
-        COMMENT "Strip debug symbols done on final binary.")
-
-add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory debug
-        COMMENT "Make directory for debug symbols"
-        )
-
-add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E rename lib${COMPILE_ID}.so debug/lib${COMPILE_ID}.so
-        COMMENT "Rename the lib to debug_ since it has debug symbols"
-        )
-
-add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E rename stripped_lib${COMPILE_ID}.so lib${COMPILE_ID}.so
-        COMMENT "Rename the stripped lib to regular"
-        )
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${COMPILE_ID}>/debug"
+    COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:${COMPILE_ID}>" "$<TARGET_FILE_DIR:${COMPILE_ID}>/debug/"
+    COMMAND "${CMAKE_STRIP}" --strip-all "$<TARGET_FILE:${COMPILE_ID}>"
+    VERBATIM
+)

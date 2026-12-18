@@ -1,13 +1,13 @@
 #pragma once
 
-#include "custom-types/shared/macros.hpp"
-#include "bsml/shared/BSML/Components/Settings/SliderSetting.hpp"
+#include "custom-types/macros.hpp"
+#include "bsml/BSML/Components/Settings/SliderSetting.hpp"
 #include "UnityEngine/MonoBehaviour.hpp"
-#include "bsml/shared/BSML/Components/ModalView.hpp"
+#include "bsml/BSML/Components/ModalView.hpp"
 #include "HMUI/ImageView.hpp"
 #include "UnityEngine/UI/VerticalLayoutGroup.hpp"
 #include "UnityEngine/UI/HorizontalLayoutGroup.hpp"
-#include "custom-types/shared/coroutine.hpp"
+#include "custom-types/coroutine.hpp"
 
 #include "assets.hpp"
 

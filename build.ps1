@@ -41,7 +41,8 @@ if ($release.IsPresent) {
     echo "Building debug"
 }
 
-& cmake -G "Ninja" -DCMAKE_BUILD_TYPE="$buildType" . -B build 
+& cmake -G "Ninja" -DCMAKE_BUILD_TYPE="$buildType" -S . -B build
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & cmake --build ./build
 $ExitCode = $LastExitCode
 exit $ExitCode

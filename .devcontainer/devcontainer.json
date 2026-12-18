@@ -1,5 +1,5 @@
 {
-  "name": "QPM",
+  "name": "Nya (QPM2)",
   "image": "ghcr.io/dantheman827/qpm-docker:master",
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {
@@ -19,6 +19,9 @@
         "history-substring-search"
       ]
     }
+  },
+  "remoteEnv": {
+    "PATH": "/home/codespace/.local/bin:${containerEnv:PATH}"
   },
   "remoteUser": "codespace",
   "containerUser": "codespace",

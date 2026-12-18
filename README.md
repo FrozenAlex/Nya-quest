@@ -38,37 +38,29 @@ Feel free to point out any suggestions or improvements by submitting a PR or con
 
 ## Build instructions
 
-### Prerequisites
-1. Install ninja, cmake and [android ndk](https://developer.android.com/ndk/downloads) (version 27 or higher)
-2. Create a file called `ndkpath.txt` in the project root and paste the path to ndk folder or add ANDROID_NDK_HOME environment variable
-3. install [qpm](https://github.com/QuestPackageManager/QPM.CLI) and add it to PATH
-4. Install dependencies using `qpm restore`
-5. Generate a mod.json using a command `qpm qmod build` (it is needed to build a mod)
+Install [QPM2](https://github.com/QuestPackageManager/QPM.CLI/releases/tag/bleeding2),
+CMake 3.25 or newer and Ninja. Run these commands from the repository root.
 
-### Building 
-```ps1
-build.ps1
+```sh
+qpm2 ndk resolve --download
+qpm2 restore
+qpm2 qmod zip
 ```
 
-This script has multiple options:
-- -Debug - copy the development version of the mod to quest
-- -Clean - removes all the build cache
+This builds `Nya.qmod` for Beat Saber 1.47.0 on Quest with NDK 30. The
+game version comes from `bs-cordl`. The stripped library is in `build/libNya.so`
+and the unstripped copy is in `build/debug/libNya.so`.
 
-### Development build and copy to quest
-```ps1
-./copy.ps1 -Log -Debug 
-```
-Before doing this command you need to install qmod version on the quest first.
+### PowerShell development commands
 
-This script has multiple options:
-- `-Log` - starts to log after running the command
-- `-Debug` - copy the development version of the mod to quest
-- `-Clean` - removes all the build cache
+After resolving the NDK and restoring dependencies, use `./build.ps1` for a
+debug build or `./build.ps1 -Release` for an optimized build. Add `-Clean`
+to rebuild from scratch. `./buildQMOD.ps1 Nya -Release` also packages the
+build as `mods/Nya.qmod`.
 
-### Make a qmod file for installing on quest
-```ps1
-./buildQMOD.ps1 Nya
-```
+With Nya and its dependencies already installed on the headset,
+`./copy.ps1 -Log` builds the mod, copies it over ADB, restarts Beat Saber
+and starts logging.
 
 ## Debug recommendations
 

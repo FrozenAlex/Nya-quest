@@ -7,13 +7,13 @@
 #include "UnityEngine/GameObject.hpp"
 #include "HMUI/ImageView.hpp"
 
-#include "bsml/shared/BSML/MainThreadScheduler.hpp"
-#include "bsml/shared/BSML-Lite/Creation/Image.hpp"
+#include "bsml/BSML/MainThreadScheduler.hpp"
+#include "bsml/BSML-Lite/Creation/Image.hpp"
 #include "UnityEngine/Networking/UnityWebRequest.hpp"
 #include "UnityEngine/Networking/DownloadHandlerTexture.hpp"
 #include "assets.hpp"
 
-#include "bsml/shared/Helpers/utilities.hpp"
+#include "bsml/Helpers/utilities.hpp"
 #include "Utils/FileUtils.hpp"
 #include "Utils/Utils.hpp"
 #include "UnityEngine/Coroutine.hpp"

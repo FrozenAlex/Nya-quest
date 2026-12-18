@@ -1,4 +1,4 @@
-#include "beatsaber-hook/shared/callback.hpp"
+#include "beatsaber-hook/callback.hpp"
 
 namespace Nya::GlobalEvents {
     // On controller nya click event

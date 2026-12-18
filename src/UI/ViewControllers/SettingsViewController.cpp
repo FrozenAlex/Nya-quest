@@ -1,14 +1,14 @@
 #include "UI/ViewControllers/SettingsViewController.hpp"
 
 
-#include "bsml/shared/BSML-Lite/Creation/Buttons.hpp"
-#include "bsml/shared/BSML-Lite/Creation/Settings.hpp"
-#include "bsml/shared/BSML-Lite/Creation/Layout.hpp"
-#include "bsml/shared/BSML/Components/ExternalComponents.hpp"
+#include "bsml/BSML-Lite/Creation/Buttons.hpp"
+#include "bsml/BSML-Lite/Creation/Settings.hpp"
+#include "bsml/BSML-Lite/Creation/Layout.hpp"
+#include "bsml/BSML/Components/ExternalComponents.hpp"
 #include "UnityEngine/RectTransform.hpp"
 #include "NyaConfig.hpp"
 #include "main.hpp"
-#include "bsml/shared/BSML/MainThreadScheduler.hpp"
+#include "bsml/BSML/MainThreadScheduler.hpp"
 #include "EndpointConfigUtils.hpp"
 #include "Utils/Utils.hpp"
 

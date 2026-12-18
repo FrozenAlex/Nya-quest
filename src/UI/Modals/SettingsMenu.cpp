@@ -1,12 +1,12 @@
 #include "UI/Modals/SettingsMenu.hpp"
-#include "bsml/shared/BSML-Lite/Creation/Buttons.hpp"
-#include "bsml/shared/BSML-Lite/Creation/Misc.hpp"
-#include "bsml/shared/BSML-Lite/Creation/Settings.hpp"
+#include "bsml/BSML-Lite/Creation/Buttons.hpp"
+#include "bsml/BSML-Lite/Creation/Misc.hpp"
+#include "bsml/BSML-Lite/Creation/Settings.hpp"
 #include "UnityEngine/UI/ContentSizeFitter.hpp"
-#include "bsml/shared/BSML/MainThreadScheduler.hpp"
-#include "bsml/shared/BSML-Lite/Creation/Layout.hpp"
-#include "bsml/shared/BSML-Lite/Creation/Misc.hpp"
-#include "beatsaber-hook/shared/stringw.hpp"
+#include "bsml/BSML/MainThreadScheduler.hpp"
+#include "bsml/BSML-Lite/Creation/Layout.hpp"
+#include "bsml/BSML-Lite/Creation/Misc.hpp"
+#include "beatsaber-hook/stringw.hpp"
 #include "System/String.hpp"
 
 #include "HMUI/ScrollView.hpp"
@@ -351,7 +351,7 @@ void SettingsMenu::Show() {
             source = NyaAPI::get_data_source(API);
         }
 
-        auto sources = Nya::Utils::vectorToList(NyaAPI::get_source_list());
+        auto sources = NyaAPI::get_source_list();
 
         // Set values
         this->api_switch->values = sources->i___System__Collections__Generic__IReadOnlyList_1_T_();
